@@ -116,20 +116,24 @@ Tailscale 없이 WSL/Linux 한 PC에서 기능을 확인하려면 두 터미널�
 
 ## 소스 빌드와 과제 제출
 
-소스는 이 저장소의 **Code → Download ZIP** 또는 `git clone`으로 받습니다. Linux/WSL 빌드에는 C 컴파일러, `make`, Git, Rust/Cargo 1.88+, CMake, OpenSSL, `libev-dev`, `uthash-dev`, `pkg-config`, libclang이 필요합니다. 첫 `make`는 고정된 quiche 버전과 Rust 의존성을 내려받아 빌드합니다.
+소스는 이 저장소의 **Code → Download ZIP** 또는 `git clone`으로 받습니다. Linux/WSL 빌드에는 C 컴파일러, `make`, Git, Rust/Cargo 1.88+, CMake, OpenSSL, `libev-dev`, `uthash-dev`, `pkg-config`, libclang이 필요합니다. Ubuntu 22.04의 `apt` Rust는 이 버전보다 낮으므로 [공식 rustup](https://rust-lang.org/install)으로 설치하세요. 이미 Rust 1.88+가 설치되어 있다면 rustup 설치 명령은 생략합니다. 첫 `make`는 고정된 quiche 버전과 Rust 의존성을 내려받아 빌드합니다.
 
 ```sh
 git clone https://github.com/nighthawk-761/h3-team-chat.git
 cd h3-team-chat
 sudo apt update
-sudo apt install build-essential git cmake openssl libev-dev uthash-dev pkg-config libclang-dev cargo rustc
+sudo apt install build-essential git cmake openssl libev-dev uthash-dev pkg-config libclang-dev curl
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+. "$HOME/.cargo/env"
+rustc --version
 make
-make cert
-./tests/smoke.sh
-./tests/launcher-smoke.sh
 ```
 
-서버는 `./h3chat.sh server`(Tailscale 자동 설정) 또는 로컬 시험용 `./h3chat.sh server localhost localhost`로 시작합니다. 다른 터미널에서 서버가 만든 `invite.txt`로 `./h3chat.sh chat invite.txt alice`를 실행합니다. `make cert`는 직접 `bin/server`를 테스트할 때만 필요하며, `h3chat.sh server`는 인증서를 자동 생성합니다.
+`make clean`은 `bin/server`와 `bin/client`만 지웁니다. 다시 빌드할 때는 `make`를 실행하세요. `bin/h3chat-relay-win.exe`는 별도 WSL NAT 중계 파일이므로 Linux `make`로 생성되지 않습니다. 일반 실행에는 이미 빌드된 Release 배포 파일을 쓰면 `make`가 필요하지 않습니다.
+
+서버는 `./h3chat.sh server`(Tailscale 자동 설정) 또는 로컬 시험용 `./h3chat.sh server localhost localhost`로 시작합니다. 다른 터미널에서 서버가 만든 `invite.txt`로 `./h3chat.sh chat invite.txt alice`를 실행합니다. `h3chat.sh server`는 인증서를 자동 생성합니다. `make cert`는 직접 `bin/server`로 localhost 테스트를 할 때만 사용하세요. 생성된 localhost 인증서가 있으면 같은 폴더에서 Tailscale 서버를 자동 실행할 때 호스트 이름이 맞지 않습니다.
+
+로컬 자동 테스트는 별도 소스 폴더에서 `make cert`, `./tests/smoke.sh`, `./tests/launcher-smoke.sh` 순서로 실행할 수 있습니다.
 
 소스에서 WSL NAT 자동 서버를 실행하려면 Windows Tailscale용 UDP 중계 실행 파일이 필요합니다. 배포 파일에는 이미 들어 있습니다. 직접 빌드할 때만 Visual Studio 2022 **Developer Command Prompt**에서 `build-wsl-relay.cmd`를 실행하고 결과 `bin\h3chat-relay-win.exe`를 WSL 프로젝트의 `bin/`에 복사하세요. Linux C 서버는 libev와 quiche, Linux 클라이언트는 `poll()`·UDP 소켓·quiche를 사용합니다.
 

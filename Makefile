@@ -32,4 +32,4 @@ cert:
 	openssl req -x509 -newkey rsa:2048 -nodes -keyout cert.key -out cert.crt -days 7 -subj '/CN=$(CERT_HOST)' -addext 'subjectAltName=DNS:$(CERT_HOST)'
 
 clean:
-	rm -rf bin
+	rm -f bin/server bin/client
