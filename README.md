@@ -119,13 +119,13 @@ Tailscale 없이 WSL/Linux 한 PC에서 기능을 확인하려면 두 터미널�
 소스는 이 저장소의 **Code → Download ZIP** 또는 `git clone`으로 받습니다. Linux/WSL 빌드에는 C 컴파일러, `make`, Git, Rust/Cargo 1.88+, CMake, OpenSSL, `libev-dev`, `uthash-dev`, `pkg-config`, libclang이 필요합니다. Ubuntu 22.04의 `apt` Rust는 이 버전보다 낮으므로 [공식 rustup](https://rust-lang.org/install)으로 설치하세요. 이미 Rust 1.88+가 설치되어 있다면 rustup 설치 명령은 생략합니다. 첫 `make`는 고정된 quiche 버전과 Rust 의존성을 내려받아 빌드합니다.
 
 ```sh
-git clone https://github.com/nighthawk-761/h3-team-chat.git
-cd h3-team-chat
 sudo apt update
 sudo apt install build-essential git cmake openssl libev-dev uthash-dev pkg-config libclang-dev curl
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 . "$HOME/.cargo/env"
 rustc --version
+git clone https://github.com/nighthawk-761/h3-team-chat.git
+cd h3-team-chat
 make
 ```
 
@@ -135,9 +135,12 @@ make
 
 로컬 자동 테스트는 별도 소스 폴더에서 `make cert`, `./tests/smoke.sh`, `./tests/launcher-smoke.sh` 순서로 실행할 수 있습니다.
 
-WSL 서버를 실행할 때는 위 **바로 시작하기**의 배포 폴더 `~/h3chat-wsl`을 사용하세요. 이 폴더에는 Windows Tailscale용 UDP 중계가 이미 포함되어 있습니다. 소스에서 직접 빌드한 서버를 시연하려면 실행 중인 서버를 종료한 뒤 실행 파일만 배포 폴더로 복사하면 됩니다.
+WSL 서버는 Windows Tailscale에 로그인한 뒤 배포 폴더에서 실행합니다. 배포본에 UDP 중계가 들어 있으므로 소스에서 빌드한 서버 실행 파일만 복사하면 됩니다. 위 `make`가 끝나면 다음 명령을 실행하세요.
 
 ```sh
+cd ~
+curl -fL 'https://github.com/nighthawk-761/h3-team-chat/releases/latest/download/h3chat-wsl-ubuntu22.04-x64.tar.gz' -o h3chat-wsl.tar.gz
+tar -xzf h3chat-wsl.tar.gz
 cp ~/h3-team-chat/bin/server ~/h3chat-wsl/bin/server
 cd ~/h3chat-wsl
 ./h3chat.sh server
