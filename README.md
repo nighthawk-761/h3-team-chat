@@ -135,7 +135,18 @@ make
 
 로컬 자동 테스트는 별도 소스 폴더에서 `make cert`, `./tests/smoke.sh`, `./tests/launcher-smoke.sh` 순서로 실행할 수 있습니다.
 
-소스에서 WSL NAT 자동 서버를 실행하려면 Windows Tailscale용 UDP 중계 실행 파일이 필요합니다. 배포 파일에는 이미 들어 있습니다. 직접 빌드할 때만 Visual Studio 2022 **Developer Command Prompt**에서 `build-wsl-relay.cmd`를 실행하고 결과 `bin\h3chat-relay-win.exe`를 WSL 프로젝트의 `bin/`에 복사하세요. Linux C 서버는 libev와 quiche, Linux 클라이언트는 `poll()`·UDP 소켓·quiche를 사용합니다.
+소스에서 WSL NAT 서버를 실행하려면 Windows Tailscale용 UDP 중계 파일도 필요합니다. `make`를 마친 소스 폴더에서 배포 파일의 중계 프로그램만 복사한 뒤 서버를 시작하세요.
+
+```sh
+cd ~/h3-team-chat
+relay_dir=$(mktemp -d)
+curl -fL 'https://github.com/nighthawk-761/h3-team-chat/releases/latest/download/h3chat-wsl-ubuntu22.04-x64.tar.gz' -o "$relay_dir/bundle.tar.gz"
+tar -xzf "$relay_dir/bundle.tar.gz" -C "$relay_dir" h3chat-wsl/bin/h3chat-relay-win.exe
+install -m 755 "$relay_dir/h3chat-wsl/bin/h3chat-relay-win.exe" bin/
+./h3chat.sh server
+```
+
+서버 터미널을 켜 두고 생성된 `invite.txt`를 클라이언트에게 전달하세요. 중계 프로그램 자체를 소스에서 다시 빌드하려면 Visual Studio 2022 **Developer Command Prompt**에서 `build-wsl-relay.cmd`를 실행하고 결과 `bin\h3chat-relay-win.exe`를 WSL 프로젝트의 `bin/`에 복사합니다. Linux C 서버는 libev와 quiche, Linux 클라이언트는 `poll()`·UDP 소켓·quiche를 사용합니다.
 
 ### Linux 클라이언트 구현
 
