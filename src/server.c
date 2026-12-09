@@ -1200,14 +1200,14 @@ int main(int argc, char *argv[]) {
         .ai_socktype = SOCK_DGRAM,
         .ai_protocol = IPPROTO_UDP
     };
-
+// getaddrinfo로 host ip와 port 정보를 얻는다. 
     struct addrinfo *local;
     if (getaddrinfo(host, port, &hints, &local) != 0) {
         perror("failed to resolve host");
         return -1;
     }
 
-    // HTTP/3는 TCP가 아닌 UDP 소켓을 사용한다.
+    // HTTP/3 QUIC을 사용하기 때문에 UDP로 세팅
     int sock = socket(local->ai_family, SOCK_DGRAM, 0);
     if (sock < 0) {
         perror("failed to create socket");
